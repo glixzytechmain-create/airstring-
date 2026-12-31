@@ -713,6 +713,28 @@ input[type='range'] {
   color: rgba(244, 243, 239, 0.36);
 }
 
+.welcome-credit {
+  margin-top: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: rgba(244, 243, 239, 0.62);
+}
+
+.welcome-credit strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.welcome-credit a {
+  color: var(--amber);
+  text-decoration: none;
+}
+
+.welcome-credit a:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 780px) {
   .gesture-strip {
     display: none;
