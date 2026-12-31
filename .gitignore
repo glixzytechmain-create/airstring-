@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.vercel/
+public/mediapipe/wasm/
+.DS_Store
+*.log
+.env
+.env.*

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Air String — Optical Instrument</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Hidden webcam source -->
+      <video id="webcam" playsinline muted autoplay></video>
+
+      <!-- Full-bleed 60fps Canvas -->
+      <canvas id="stage"></canvas>
+
+      <!-- Top Machined Studio Bar -->
+      <header class="hud hud-top" id="hud-top">
+        <div class="bar-unit brand-unit">
+          <span class="hw-led" id="hw-led"></span>
+          <span class="brand-title">AIR STRING</span>
+          <span class="brand-code">01</span>
+          <span class="v-sep"></span>
+          <span class="mono-readout" id="tracking-pill">STANDBY</span>
+          <span class="v-sep"></span>
+          <span class="mono-readout dim" id="audio-pill">AUDIO IDLE</span>
+        </div>
+
+        <div class="bar-unit controls-unit">
+          <label class="field" title="Layout Preset">
+            <span class="field-k">PRESET</span>
+            <select id="preset-select">
+              <option value="blank" selected>Empty Air</option>
+              <option value="runaway">Runaway (7)</option>
+              <option value="concert-harp">Concert Harp (10)</option>
+              <option value="zen-pentatonic">Zen Pentatonic (8)</option>
+              <option value="dreamy-lydian">Dreamy Lydian (7)</option>
+            </select>
+          </label>
+
+          <span class="v-sep"></span>
+
+          <label class="field" title="Instrument Voice">
+            <span class="field-k">VOICE</span>
+            <select id="instrument-select">
+              <option value="grand-piano" selected>Grand Piano</option>
+              <option value="concert-harp">Concert Harp</option>
+              <option value="rhodes">Warm Rhodes</option>
+              <option value="cello">Bowed Cello</option>
+              <option value="nylon-guitar">Nylon Guitar</option>
+              <option value="ethereal-pad">Ethereal Pad</option>
+              <option value="kalimba">Kalimba</option>
+            </select>
+          </label>
+
+          <span class="v-sep"></span>
+
+          <label class="field" title="Scale Lock for Drawn Strings">
+            <span class="field-k">KEY</span>
+            <select id="scale-select">
+              <option value="e-major" selected>E Major</option>
+              <option value="c-pentatonic">C Pentatonic</option>
+              <option value="d-minor-pent">D Minor Pent</option>
+              <option value="f-lydian">F Lydian</option>
+              <option value="a-minor">A Minor</option>
+              <option value="d-dorian">D Dorian</option>
+              <option value="chromatic">Chromatic</option>
+            </select>
+          </label>
+
+          <span class="v-sep"></span>
+
+          <label class="field" title="Optical Beam Theme">
+            <span class="field-k">BEAM</span>
+            <select id="theme-select">
+              <option value="ivory" selected>Studio Ivory</option>
+              <option value="amber">Signal Amber</option>
+              <option value="phosphor">Phosphor Mint</option>
+              <option value="glacier">Glacier Cyan</option>
+            </select>
+          </label>
+
+          <span class="v-sep"></span>
+
+          <button class="unit-btn" id="fx-toggle-btn" title="FX & Visual Settings">FX</button>
+          <button class="unit-btn" id="zen-btn" title="Hide HUD (H)">ZEN</button>
+        </div>
+      </header>
+
+      <!-- Floating Hardware FX Rack -->
+      <aside class="fx-drawer hidden" id="fx-drawer">
+        <div class="fx-header">
+          <span>SIGNAL CHAIN</span>
+          <button class="close-mini" id="fx-close-btn" aria-label="Close FX Drawer">ESC</button>
+        </div>
+
+        <div class="fx-row">
+          <div class="fx-label"><span>HALL REVERB</span><span id="val-reverb">48%</span></div>
+          <input type="range" id="slider-reverb" min="0" max="100" value="48" />
+        </div>
+
+        <div class="fx-row">
+          <div class="fx-label"><span>STEREO DELAY</span><span id="val-delay">22%</span></div>
+          <input type="range" id="slider-delay" min="0" max="100" value="22" />
+        </div>
+
+        <div class="fx-row">
+          <div class="fx-label"><span>STAGE DIM</span><span id="val-dim">56%</span></div>
+          <input type="range" id="slider-dim" min="15" max="90" value="56" />
+        </div>
+
+        <div class="fx-toggles">
+          <label class="toggle-item">
+            <input type="checkbox" id="chk-labels" checked />
+            <span>Note Labels</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="chk-skeleton" />
+            <span>Hand Wireframe</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="chk-resonance" checked />
+            <span>Sympathetic Resonance</span>
+          </label>
+          <label class="toggle-item">
+            <input type="checkbox" id="chk-metronome" />
+            <span>Looper Metronome</span>
+          </label>
+        </div>
+      </aside>
+
+      <!-- Minimal Monospace Note Readout -->
+      <div class="note-callout" id="note-callout"></div>
+
+      <!-- Bottom Transport Dock -->
+      <footer class="hud hud-bottom" id="hud-bottom">
+        <div class="dock-group">
+          <button class="dock-btn accent" id="loop-btn" title="Record / Overdub Loop (R)">
+            <span class="loop-ring" id="loop-ring"></span>
+            <span id="loop-btn-text">LOOP [R]</span>
+          </button>
+          <button class="dock-btn" id="loop-undo-btn" title="Undo Last Loop Layer" disabled>
+            UNDO LAYER
+          </button>
+          <button class="dock-btn" id="loop-clear-btn" title="Stop & Clear Loop" disabled>
+            STOP
+          </button>
+        </div>
+
+        <div class="v-sep"></div>
+
+        <div class="dock-group">
+          <button class="dock-btn rec" id="record-btn" title="Record Video + Stereo Audio (.webm)">
+            <span class="rec-dot"></span>
+            <span id="record-btn-text">REC</span>
+          </button>
+          <button class="dock-btn" id="strum-btn" title="Arpeggio Strum (Space)">
+            STRUM
+          </button>
+          <button class="dock-btn" id="undo-str-btn" title="Undo Last String (Z)">
+            UNDO
+          </button>
+          <button class="dock-btn danger" id="clear-str-btn" title="Clear All Strings (C)">
+            CLEAR
+          </button>
+        </div>
+
+        <div class="v-sep"></div>
+
+        <div class="dock-group">
+          <button class="dock-btn accent" id="draw-mode-btn" title="Toggle String Drawing (D)">
+            DRAW + PLAY
+          </button>
+          <button class="dock-btn" id="cam-toggle-btn" title="Toggle Camera">
+            CAMERA
+          </button>
+        </div>
+      </footer>
+
+      <!-- Subtle Gesture Legend -->
+      <div class="gesture-strip" id="gesture-strip">
+        <span><b>OPEN FINGERS</b> PLUCK</span>
+        <span class="sep">/</span>
+        <span><b>3-FINGER PINCH</b> DRAW &amp; BEND</span>
+        <span class="sep">/</span>
+        <span><b>V-SNAP SHUT</b> SNIP</span>
+        <span class="sep">/</span>
+        <span><b>FLAT PALM</b> MUTE</span>
+      </div>
+
+      <!-- Bottom-right live tracking monitor -->
+      <div class="track-panel" id="track-panel">
+        <canvas id="track-canvas"></canvas>
+      </div>
+
+      <!-- Zen Mode Restore Button -->
+      <button class="zen-restore hidden" id="zen-restore-btn">HUD [H]</button>
+
+      <!-- Handcrafted Editorial Welcome Screen -->
+      <div class="welcome-overlay" id="welcome-overlay">
+        <div class="welcome-card">
+          <div class="welcome-top">
+            <span class="welcome-tag">OPTICAL INSTRUMENT // REV 01</span>
+            <span class="welcome-spec">60 FPS · LOCAL WEBAUDIO</span>
+          </div>
+
+          <h1>Air String</h1>
+          <p class="welcome-desc">
+            Draw tensioned beams of light in empty air with your hands. Pluck with velocity-sensitive
+            Salamander Grand Piano and studio voices, stretch endpoints to bend pitch live, and snip
+            strings with a scissor gesture.
+          </p>
+
+          <div class="spec-grid">
+            <div class="spec-cell">
+              <span class="spec-num">01</span>
+              <strong>3-FINGER PINCH</strong>
+              <span>Draw strings in air or grab an endpoint to bend pitch.</span>
+            </div>
+            <div class="spec-cell">
+              <span class="spec-num">02</span>
+              <strong>OPEN FINGERS</strong>
+              <span>Only open fingertips track &amp; pluck — closed fist stays silent.</span>
+            </div>
+            <div class="spec-cell">
+              <span class="spec-num">03</span>
+              <strong>SCISSOR SNIP</strong>
+              <span>Hold a V over a string and snap shut to cut it cleanly.</span>
+            </div>
+          </div>
+
+          <div class="welcome-actions">
+            <button class="primary-cta" id="start-webcam-btn">
+              ENABLE CAMERA &amp; START
+            </button>
+            <button class="secondary-cta" id="start-mouse-btn">
+              USE MOUSE / TOUCH
+            </button>
+          </div>
+
+          <div class="welcome-foot">
+            <span>ZERO CLOUD UPLOAD</span>
+            <span>·</span>
+            <span>PROCESSED ON-DEVICE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

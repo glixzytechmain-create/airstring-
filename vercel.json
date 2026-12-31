@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "mkdir -p public/mediapipe/wasm && cp node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_* public/mediapipe/wasm/ && npm run build",
+  "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/mediapipe/wasm/(.*)\\.wasm",
+      "headers": [
+        { "key": "Content-Type", "value": "application/wasm" },
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ]
+}
